@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block title %}Prompt Added Successfully - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <div class="display-1 text-success mb-3">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <h1 class="display-5 text-success">Prompt Added Successfully!</h1>
+        <p class="lead text-muted">Your prompt has been processed and added to the library.</p>
+    </div>
+</div>
+
+<!-- Processing Summary -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear"></i>
+                    Processing Summary
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Text Processing</h6>
+                        <ul class="list-unstyled">
+                            <li>
+                                <i class="bi bi-check text-success"></i>
+                                Original text: {{ processing_info.original_length }} characters
+                            </li>
+                            <li>
+                                <i class="bi bi-check text-success"></i>
+                                Processed text: {{ processing_info.processed_length }} characters
+                            </li>
+                            <li>
+                                <i class="bi bi-{{ 'check text-success' if processing_info.embedding_generated else 'x text-warning' }}"></i>
+                                Semantic embedding: {{ 'Generated' if processing_info.embedding_generated else 'Failed' }}
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Analysis Results</h6>
+                        <ul class="list-unstyled">
+                            <li>
+                                <i class="bi bi-check text-success"></i>
+                                Intent: <span class="badge bg-primary">{{ processing_info.detected_intent }}</span>
+                            </li>
+                            <li>
+                                <i class="bi bi-check text-success"></i>
+                                Keywords extracted: {{ processing_info.extracted_keywords|length }}
+                            </li>
+                            <li>
+                                <i class="bi bi-check text-success"></i>
+                                Tech stack detected: {{ processing_info.detected_tech_stack|length }}
+                            </li>
+                            <li>
+                                <i class="bi bi-check text-success"></i>
+                                Tags assigned: {{ processing_info.assigned_tags|length }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detected Metadata -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-tags"></i>
+                    Detected Metadata
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if processing_info.extracted_keywords %}
+                <div class="mb-3">
+                    <h6>Keywords</h6>
+                    <div class="tag-container">
+                        {% for keyword in processing_info.extracted_keywords %}
+                        <span class="badge bg-secondary me-1 mb-1">{{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if processing_info.detected_tech_stack %}
+                <div class="mb-3">
+                    <h6>Technology Stack</h6>
+                    <div class="tag-container">
+                        {% for tech in processing_info.detected_tech_stack %}
+                        <span class="badge bg-info me-1 mb-1">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if processing_info.assigned_tags %}
+                <div class="mb-3">
+                    <h6>All Assigned Tags</h6>
+                    <div class="tag-container">
+                        {% for tag in processing_info.assigned_tags %}
+                        <span class="badge bg-primary me-1 mb-1">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Agent Results -->
+{% if agent_results and agent_results.ran %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-robot"></i>
+                    Agent Results
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if client_mode and agent_results.security_scanner and agent_results.security_scanner.findings and agent_results.security_scanner.findings|length > 0 %}
+                <div class="alert alert-warning d-flex align-items-start">
+                  <i class="bi bi-exclamation-triangle me-2"></i>
+                  <div>
+                    <strong>Approval required</strong>
+                    <div class="small">Security policy findings detected in client mode. This prompt requires approval.</div>
+                  </div>
+                </div>
+                {% endif %}
+                {% if agent_results.security_scanner %}
+                <div class="mb-3">
+                    <h6 class="mb-1"><i class="bi bi-shield-lock"></i> Security Scanner</h6>
+                    <small class="text-muted">Findings: {{ agent_results.security_scanner.findings|default([])|length }}</small>
+                </div>
+                {% endif %}
+                {% if agent_results.reviewer %}
+                <div class="mb-3">
+                    <h6 class="mb-1"><i class="bi bi-eye"></i> Reviewer</h6>
+                    <small class="text-muted">Flags: {{ agent_results.reviewer.flags|join(', ') if agent_results.reviewer.flags else 'none' }}</small>
+                </div>
+                {% endif %}
+                {% if agent_results.optimizer %}
+                <div class="mb-1">
+                    <h6 class="mb-1"><i class="bi bi-rocket"></i> Optimizer</h6>
+                    <small class="text-muted">Optimization score: {{ agent_results.optimizer.optimization_score }}</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    </div>
+{% endif %}
+
+{% if agent_orchestration %}
+<div class="row mb-5">
+  <div class="col-lg-8 mx-auto">
+    <div class="card border-secondary">
+      <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-diagram-3"></i>
+          Agent Orchestration
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-2 text-muted">Messages exchanged: {{ agent_orchestration.messages }}</div>
+        <ol class="mb-0">
+          {% for step in agent_orchestration.steps %}
+            <li class="mb-2">
+              <strong>{{ step.agent|title }}</strong> →
+              <span class="text-muted">
+                {% if step.result and step.result.success %}success{% else %}done{% endif %}
+                {% if step.result.flags %} | flags: {{ step.result.flags|join(', ') }}{% endif %}
+                {% if step.result.optimization_score %} | score: {{ step.result.optimization_score }}{% endif %}
+                {% if step.result.findings %} | findings: {{ step.result.findings|length }}{% endif %}
+              </span>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Thread Information -->
+{% if thread_info.existing_thread %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-collection"></i>
+                    Thread Assignment
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">
+                    <i class="bi bi-check-circle text-success"></i>
+                    Your prompt has been automatically added to the thread: 
+                    <strong>"{{ thread_info.thread_name }}"</strong>
+                </p>
+                <p class="text-muted small mt-2">
+                    This thread contains related prompts with similar semantic content.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Similar Prompts -->
+{% if similar_prompts %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-search"></i>
+                    Similar Prompts Found
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    We found {{ similar_prompts|length }} similar prompt{{ 's' if similar_prompts|length != 1 else '' }} in your library:
+                </p>
+                
+                {% for similar in similar_prompts %}
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                    <div>
+                        <a href="/prompt/{{ similar.id }}" class="text-decoration-none">
+                            {{ similar.title }}
+                        </a>
+                    </div>
+                    <div>
+                        <span class="similarity-score">
+                            {{ "%.0f"|format(similar.similarity_score * 100) }}% match
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Next Actions -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-arrow-right-circle"></i>
+                    What's Next?
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="/prompt/{{ prompt_id }}" class="btn btn-primary me-2">
+                        <i class="bi bi-eye"></i>
+                        View Your Prompt
+                    </a>
+                    <a href="/search" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-search"></i>
+                        Search Library
+                    </a>
+                    <a href="/add" class="btn btn-outline-success me-2">
+                        <i class="bi bi-plus-circle"></i>
+                        Add Another
+                    </a>
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i>
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tips for Better Prompts -->
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-info">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="bi bi-lightbulb text-info"></i>
+                    Tips for Better Prompt Management
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Improve Searchability</h6>
+                        <ul class="small">
+                            <li>Use clear, descriptive titles</li>
+                            <li>Include relevant technical terms</li>
+                            <li>Add context about the use case</li>
+                            <li>Tag with specific technologies</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Rate Your Prompts</h6>
+                        <ul class="small">
+                            <li>Rate prompts after using them</li>
+                            <li>Higher-rated prompts appear first</li>
+                            <li>Help improve recommendations</li>
+                            <li>Track what works best for you</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-redirect after 30 seconds if user doesn't interact
+let redirectTimer = setTimeout(() => {
+    if (confirm('Would you like to view your new prompt?')) {
+        window.location.href = '/prompt/{{ prompt_id }}';
+    } else {
+        window.location.href = '/';
+    }
+}, 30000);
+
+// Cancel auto-redirect if user interacts with page
+document.addEventListener('click', () => {
+    clearTimeout(redirectTimer);
+});
+
+document.addEventListener('keydown', () => {
+    clearTimeout(redirectTimer);
+});
+
+// Celebration animation
+document.addEventListener('DOMContentLoaded', () => {
+    // Add a subtle celebration effect
+    const checkIcon = document.querySelector('.bi-check-circle');
+    if (checkIcon) {
+        checkIcon.style.animation = 'pulse 2s infinite';
+    }
+});
+</script>
+
+<style>
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+</style>
+{% endblock %}

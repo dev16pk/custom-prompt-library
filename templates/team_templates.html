@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Team Templates - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="display-6"><i class="bi bi-journal-text"></i> Team Templates</h1>
+  <a class="btn btn-primary" href="/team-templates/new"><i class="bi bi-plus"></i> New Template</a>
+  </div>
+<div class="card">
+  <div class="card-body table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tpl in templates %}
+        <tr>
+          <td>{{ tpl.name }}</td>
+          <td>{{ tpl.description }}</td>
+          <td class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-primary" href="/team-templates/{{ tpl.id }}/edit">Edit</a>
+            <form action="/team-templates/{{ tpl.id }}/delete" method="post" onsubmit="return confirm('Delete template?')">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+            <a class="btn btn-sm btn-outline-success" href="/team-templates/{{ tpl.id }}/apply">Apply</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Analytics - Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-md-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted">Total Prompts</div>
+            <div class="h4 mb-0">{{ stats.total_prompts or 0 }}</div>
+          </div>
+          <i class="bi bi-archive h3 text-primary"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted">Total Tags</div>
+            <div class="h4 mb-0">{{ stats.total_tags or 0 }}</div>
+          </div>
+          <i class="bi bi-tags h3 text-primary"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted">Total Searches</div>
+            <div class="h4 mb-0">{{ stats.total_searches or 0 }}</div>
+          </div>
+          <i class="bi bi-search h3 text-primary"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-2">
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Popular Tags</h5>
+        <div class="tag-container">
+          {% for tag in (stats.popular_tags or []) %}
+            <span class="badge bg-secondary me-1 mb-1">{{ tag.name }} ({{ tag.usage_count }})</span>
+          {% else %}
+            <div class="text-muted">No tags yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Recent Prompts</h5>
+        <ul class="list-group list-group-flush">
+          {% for p in (stats.recent_prompts or []) %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ p.title }}</span>
+              <a class="btn btn-sm btn-outline-primary" href="/prompt/{{ p.id }}">View</a>
+            </li>
+          {% else %}
+            <li class="list-group-item text-muted">No prompts yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Category Distribution</h5>
+        <div>
+          {% for k, v in (stats.category_distribution or {}).items() %}
+            <span class="badge bg-info me-1 mb-1">{{ k }}: {{ v }}</span>
+          {% else %}
+            <div class="text-muted">No data yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

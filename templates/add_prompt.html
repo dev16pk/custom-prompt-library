@@ -1,0 +1,441 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Prompt - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5">
+            <i class="bi bi-plus-circle text-primary"></i>
+            Add New Prompt
+        </h1>
+        <p class="lead text-muted">Store a new prompt with automatic processing, tagging, and semantic analysis.</p>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>Error:</strong> {{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<!-- Add Prompt Form -->
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-pencil"></i>
+                    Prompt Details
+                </h5>
+            </div>
+            <div class="card-body">
+                <form action="/add-prompt" method="post" id="addPromptForm">
+                    <!-- Main Prompt Text -->
+                    <div class="mb-4">
+                        <label for="prompt_text" class="form-label">
+                            <strong>Prompt Text</strong>
+                            <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="prompt_text" name="prompt_text" rows="8" 
+                                  placeholder="Enter your prompt here..." required></textarea>
+                        <div class="form-text">
+                            This is the main content of your prompt. The system will automatically clean and process it.
+                        </div>
+                        <div id="charCount" class="form-text text-end">0 characters</div>
+                    </div>
+                    
+                    <!-- Optional Metadata -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="title" class="form-label">Custom Title (Optional)</label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   placeholder="Auto-generated if left empty">
+                            <div class="form-text">Leave empty for automatic title generation</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="rating" class="form-label">Effectiveness Rating (Optional)</label>
+                            <select class="form-select" id="rating" name="rating">
+                                <option value="">Select rating...</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent (5)</option>
+                                <option value="4">⭐⭐⭐⭐ Good (4)</option>
+                                <option value="3">⭐⭐⭐ Average (3)</option>
+                                <option value="2">⭐⭐ Poor (2)</option>
+                                <option value="1">⭐ Very Poor (1)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="Brief description of what this prompt does..."></textarea>
+                        <div class="form-text">Auto-generated if left empty</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="tags" class="form-label">Tags (Optional)</label>
+                        <input type="text" class="form-control" id="tags" name="tags" 
+                               placeholder="python, debugging, api, web-development">
+                        <div class="form-text">
+                            Comma-separated tags. Additional tags will be automatically generated based on content.
+                        </div>
+                    </div>
+                    
+                    <!-- Preview Section -->
+                    <div id="previewSection" class="mb-4" style="display: none;">
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="bi bi-eye"></i>
+                                    Live Preview
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="previewContent">
+                                    <!-- Preview will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button type="button" class="btn btn-outline-info" onclick="togglePreview()">
+                                <i class="bi bi-eye"></i>
+                                <span id="previewToggleText">Show Preview</span>
+                            </button>
+                        </div>
+                        <div>
+                            <a href="/" class="btn btn-outline-secondary me-2">
+                                <i class="bi bi-arrow-left"></i>
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-plus-circle"></i>
+                                Add Prompt
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Section -->
+<div class="row mt-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    How It Works
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Automatic Processing</h6>
+                        <ul class="small">
+                            <li>Text cleaning and normalization</li>
+                            <li>Keyword extraction</li>
+                            <li>Technology stack detection</li>
+                            <li>Intent classification</li>
+                            <li>Difficulty level estimation</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Smart Features</h6>
+                        <ul class="small">
+                            <li>Semantic embedding generation</li>
+                            <li>Automatic tagging</li>
+                            <li>Similar prompt detection</li>
+                            <li>Thread clustering</li>
+                            <li>Search optimization</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Examples Section -->
+<div class="row mt-4">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-lightbulb"></i>
+                    Example Prompts
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body p-3">
+                                <h6 class="card-title">Development</h6>
+                                <p class="card-text small">
+                                    "Create a Python function that validates email addresses using regex..."
+                                </p>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="loadExample('dev')">
+                                    Use Example
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body p-3">
+                                <h6 class="card-title">Debugging</h6>
+                                <p class="card-text small">
+                                    "I'm getting a CORS error when calling my API from React..."
+                                </p>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="loadExample('debug')">
+                                    Use Example
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body p-3">
+                                <h6 class="card-title">Explanation</h6>
+                                <p class="card-text small">
+                                    "Explain the concept of closures in JavaScript with examples..."
+                                </p>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="loadExample('explain')">
+                                    Use Example
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Character count
+document.getElementById('prompt_text').addEventListener('input', function() {
+    const count = this.value.length;
+    const charCountEl = document.getElementById('charCount');
+    charCountEl.textContent = `${count} characters`;
+    
+    if (count < 10) {
+        charCountEl.className = 'form-text text-end text-danger';
+    } else if (count > 5000) {
+        charCountEl.className = 'form-text text-end text-warning';
+    } else {
+        charCountEl.className = 'form-text text-end';
+    }
+    
+    updatePreview();
+});
+
+// Auto-generate title from prompt text
+document.getElementById('prompt_text').addEventListener('blur', function() {
+    const titleInput = document.getElementById('title');
+    if (!titleInput.value && this.value) {
+        const firstSentence = this.value.split(/[.!?]/)[0].substring(0, 100);
+        titleInput.placeholder = `Auto: ${firstSentence}...`;
+    }
+});
+
+// Preview functionality
+function togglePreview() {
+    const previewSection = document.getElementById('previewSection');
+    const toggleText = document.getElementById('previewToggleText');
+    
+    if (previewSection.style.display === 'none') {
+        updatePreview();
+        previewSection.style.display = 'block';
+        toggleText.textContent = 'Hide Preview';
+    } else {
+        previewSection.style.display = 'none';
+        toggleText.textContent = 'Show Preview';
+    }
+}
+
+function updatePreview() {
+    const previewSection = document.getElementById('previewSection');
+    if (previewSection.style.display === 'none') return;
+    
+    const promptText = document.getElementById('prompt_text').value;
+    const title = document.getElementById('title').value;
+    const description = document.getElementById('description').value;
+    const tags = document.getElementById('tags').value;
+    
+    if (!promptText) {
+        document.getElementById('previewContent').innerHTML = 
+            '<p class="text-muted">Enter some text to see preview...</p>';
+        return;
+    }
+    
+    // Mock analysis (in real app, this would call the API)
+    const mockKeywords = extractKeywords(promptText);
+    const mockTech = detectTech(promptText);
+    const mockIntent = detectIntent(promptText);
+    
+    const previewHTML = `
+        <div class="row">
+            <div class="col-md-8">
+                <h6>${title || 'Auto-generated Title'}</h6>
+                <p class="text-muted">${description || 'Auto-generated description...'}</p>
+                <div class="prompt-text">
+                    ${promptText.substring(0, 200)}${promptText.length > 200 ? '...' : ''}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-2">
+                    <strong>Detected:</strong>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Intent:</small>
+                    <span class="badge bg-primary">${mockIntent}</span>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Keywords:</small><br>
+                    ${mockKeywords.map(k => `<span class="badge bg-secondary me-1">${k}</span>`).join('')}
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Tech:</small><br>
+                    ${mockTech.map(t => `<span class="badge bg-info me-1">${t}</span>`).join('')}
+                </div>
+                <div>
+                    <small class="text-muted">Tags:</small><br>
+                    ${tags.split(',').map(t => t.trim()).filter(t => t).map(t => `<span class="badge bg-success me-1">${t}</span>`).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('previewContent').innerHTML = previewHTML;
+}
+
+// Mock analysis functions (simplified)
+function extractKeywords(text) {
+    const words = text.toLowerCase().match(/\b\w{4,}\b/g) || [];
+    return [...new Set(words)].slice(0, 5);
+}
+
+function detectTech(text) {
+    const tech = [];
+    const techPatterns = {
+        'python': /\bpython\b|\.py\b|import \w+|def \w+/i,
+        'javascript': /\bjavascript\b|\.js\b|function|const|var|let/i,
+        'react': /\breact\b|jsx|usestate|component/i,
+        'api': /\bapi\b|endpoint|rest|graphql/i,
+        'sql': /\bsql\b|select|insert|update|delete/i
+    };
+    
+    for (const [name, pattern] of Object.entries(techPatterns)) {
+        if (pattern.test(text)) {
+            tech.push(name);
+        }
+    }
+    
+    return tech;
+}
+
+function detectIntent(text) {
+    const intents = {
+        'debug': /\bbug\b|\berror\b|\bissue\b|\bfix\b|\btroubleshoot\b/i,
+        'learn': /\blearn\b|\btutorial\b|\bguide\b|\bhow to\b|\bexample\b/i,
+        'implement': /\bimplement\b|\bcreate\b|\bbuild\b|\bdevelop\b/i,
+        'explain': /\bexplain\b|\bwhat is\b|\bhow does\b|\bunderstand\b/i
+    };
+    
+    for (const [intent, pattern] of Object.entries(intents)) {
+        if (pattern.test(text)) {
+            return intent;
+        }
+    }
+    
+    return 'general';
+}
+
+// Example prompts
+const examples = {
+    dev: {
+        text: `Create a Python function that validates email addresses using regex and returns a boolean result. The function should handle common email formats and edge cases like:
+- Standard emails (user@domain.com)
+- Emails with subdomains (user@sub.domain.com)  
+- Emails with special characters in local part
+- International domain names
+
+Include proper error handling and documentation.`,
+        title: 'Email Validation Function in Python',
+        description: 'A robust email validation function with regex pattern matching',
+        tags: 'python, regex, validation, email, function'
+    },
+    debug: {
+        text: `I'm getting a CORS error when trying to call my FastAPI backend from my React frontend. The error message is:
+
+"Access to fetch at 'http://localhost:8000/api/users' from origin 'http://localhost:3000' has been blocked by CORS policy"
+
+My FastAPI app has CORS middleware configured, but it's still not working. How can I debug and fix this issue?`,
+        title: 'CORS Error Between React and FastAPI',
+        description: 'Debugging CORS policy blocking API calls between frontend and backend',
+        tags: 'cors, fastapi, react, debugging, api, frontend, backend'
+    },
+    explain: {
+        text: `Explain the concept of closures in JavaScript with practical examples. Cover:
+
+1. What is a closure and how does it work?
+2. How closures relate to scope and the execution context
+3. Common use cases and practical applications
+4. Potential memory implications
+5. Real-world examples that demonstrate the concept clearly
+
+Include code examples that I can run in the browser console to understand better.`,
+        title: 'JavaScript Closures Explained',
+        description: 'Comprehensive explanation of closures in JavaScript with practical examples',
+        tags: 'javascript, closures, scope, explanation, tutorial, concepts'
+    }
+};
+
+function loadExample(type) {
+    const example = examples[type];
+    if (example) {
+        document.getElementById('prompt_text').value = example.text;
+        document.getElementById('title').value = example.title;
+        document.getElementById('description').value = example.description;
+        document.getElementById('tags').value = example.tags;
+        
+        // Update character count
+        const event = new Event('input');
+        document.getElementById('prompt_text').dispatchEvent(event);
+        
+        // Scroll to form
+        document.getElementById('addPromptForm').scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+// Form submission handling
+document.getElementById('addPromptForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Adding...';
+    submitBtn.disabled = true;
+    
+    // The form will submit normally, but we show loading state
+    setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 10000); // Reset after 10 seconds if no response
+});
+</script>
+{% endblock %}

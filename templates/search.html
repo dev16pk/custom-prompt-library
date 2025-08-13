@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Search Prompts - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5">
+            <i class="bi bi-search text-primary"></i>
+            Search Prompts
+        </h1>
+        <p class="lead text-muted">Find the perfect prompt using semantic search, keywords, or tags.</p>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>Error:</strong> {{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<!-- Search Form -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-funnel"></i>
+                    Search & Filter
+                </h5>
+            </div>
+            <div class="card-body">
+                <form action="/search-prompts" method="post">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="query" class="form-label">Search Query</label>
+                            <input type="text" class="form-control" id="query" name="query" 
+                                   placeholder="Describe what you're looking for..." required>
+                            <div class="form-text">Use natural language to describe your prompt needs</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="search_type" class="form-label">Search Type</label>
+                            <select class="form-select" id="search_type" name="search_type">
+                                <option value="semantic">Semantic Search</option>
+                                <option value="keyword">Keyword Search</option>
+                                <option value="tag-based">Tag-based Search</option>
+                                <option value="hybrid">Hybrid Search</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Filters -->
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="all">All Categories</option>
+                                <option value="development">Development</option>
+                                <option value="debugging">Debugging</option>
+                                <option value="learning">Learning</option>
+                                <option value="optimization">Optimization</option>
+                                <option value="testing">Testing</option>
+                                <option value="deployment">Deployment</option>
+                                <option value="design">Design</option>
+                                <option value="data">Data</option>
+                                <option value="general">General</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="tech_stack" class="form-label">Technology</label>
+                            <select class="form-select" id="tech_stack" name="tech_stack">
+                                <option value="all">All Technologies</option>
+                                <option value="python">Python</option>
+                                <option value="javascript">JavaScript</option>
+                                <option value="react">React</option>
+                                <option value="nodejs">Node.js</option>
+                                <option value="java">Java</option>
+                                <option value="typescript">TypeScript</option>
+                                <option value="django">Django</option>
+                                <option value="flask">Flask</option>
+                                <option value="fastapi">FastAPI</option>
+                                <option value="sql">SQL</option>
+                                <option value="mongodb">MongoDB</option>
+                                <option value="docker">Docker</option>
+                                <option value="aws">AWS</option>
+                                <option value="git">Git</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="difficulty" class="form-label">Difficulty</label>
+                            <select class="form-select" id="difficulty" name="difficulty">
+                                <option value="all">All Levels</option>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="min_rating" class="form-label">Minimum Rating</label>
+                            <select class="form-select" id="min_rating" name="min_rating">
+                                <option value="">Any Rating</option>
+                                <option value="4">4+ Stars</option>
+                                <option value="3">3+ Stars</option>
+                                <option value="2">2+ Stars</option>
+                                <option value="1">1+ Stars</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Search Prompts
+                        </button>
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            Clear Filters
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Tips -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-lightbulb"></i>
+                    Search Tips
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Semantic Search</h6>
+                        <ul class="small text-muted">
+                            <li>Use natural language descriptions</li>
+                            <li>Describe the intent or goal of your prompt</li>
+                            <li>Example: "debug Python authentication error"</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Keyword Search</h6>
+                        <ul class="small text-muted">
+                            <li>Use specific technical terms</li>
+                            <li>Include function names or error messages</li>
+                            <li>Example: "FastAPI middleware CORS"</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Searches -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-clock-history"></i>
+                    Quick Search Options
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-primary" onclick="quickSearch('debug python error')">
+                        Debug Python Error
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="quickSearch('react component setup')">
+                        React Component Setup
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="quickSearch('sql query optimization')">
+                        SQL Query Optimization
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="quickSearch('API documentation')">
+                        API Documentation
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="quickSearch('code review checklist')">
+                        Code Review Checklist
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="quickSearch('unit testing setup')">
+                        Unit Testing Setup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Empty State -->
+<div class="row">
+    <div class="col-12">
+        <div class="text-center py-5">
+            <div class="display-1 text-muted mb-3">
+                <i class="bi bi-search"></i>
+            </div>
+            <h3 class="text-muted">Ready to Search</h3>
+            <p class="text-muted">Enter your search query above to find relevant prompts from your library.</p>
+            <div class="mt-4">
+                <a href="/add" class="btn btn-primary me-2">
+                    <i class="bi bi-plus-circle"></i>
+                    Add Your First Prompt
+                </a>
+                <a href="/" class="btn btn-outline-primary">
+                    <i class="bi bi-house"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function quickSearch(query) {
+    document.getElementById('query').value = query;
+    document.getElementById('search_type').value = 'semantic';
+    
+    // Highlight the search form
+    const card = document.querySelector('.card');
+    card.style.border = '2px solid var(--primary-color)';
+    setTimeout(() => {
+        card.style.border = '';
+    }, 1000);
+}
+
+// Setup search suggestions
+document.addEventListener('DOMContentLoaded', function() {
+    setupSearchSuggestions('query');
+});
+
+// Auto-suggest search type based on query
+document.getElementById('query').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    const searchTypeSelect = document.getElementById('search_type');
+    
+    if (query.includes('tag:') || query.includes('#')) {
+        searchTypeSelect.value = 'tag-based';
+    } else if (query.length > 20 && (query.includes('how to') || query.includes('what is') || query.includes('explain'))) {
+        searchTypeSelect.value = 'semantic';
+    } else if (query.split(' ').length <= 3) {
+        searchTypeSelect.value = 'keyword';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-4 mb-2">
+            <i class="bi bi-brain text-primary"></i>
+            Welcome to Your Prompt Library
+        </h1>
+        <p class="lead text-muted">Discover, organize, and reuse your AI prompts with semantic search and intelligent clustering.</p>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-5">
+    <div class="col-md-3 mb-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6 text-primary mb-3">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+                <h5 class="card-title">Add Prompt</h5>
+                <p class="card-text text-muted">Store a new prompt with automatic tagging and processing</p>
+                <a href="/add" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> Add Now
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6 text-info mb-3">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h5 class="card-title">Search Prompts</h5>
+                <p class="card-text text-muted">Find prompts using semantic search and advanced filters</p>
+                <a href="/search" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i> Search
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6 text-success mb-3">
+                    <i class="bi bi-collection"></i>
+                </div>
+                <h5 class="card-title">Browse Threads</h5>
+                <p class="card-text text-muted">Explore related prompts grouped by semantic similarity</p>
+                <a href="/threads" class="btn btn-outline-primary">
+                    <i class="bi bi-collection"></i> Browse
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6 text-warning mb-3">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <h5 class="card-title">Analytics</h5>
+                <p class="card-text text-muted">View insights about your prompt usage and patterns</p>
+                <a href="/analytics" class="btn btn-outline-primary">
+                    <i class="bi bi-graph-up"></i> Analyze
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Overview -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="bi bi-bar-chart"></i>
+            Library Overview
+        </h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="display-5 text-primary mb-2">
+                    {{ stats.total_prompts or 0 }}
+                </div>
+                <h6 class="card-title text-muted">Total Prompts</h6>
+                <small class="text-muted">Stored in your library</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="display-5 text-success mb-2">
+                    {{ stats.total_tags or 0 }}
+                </div>
+                <h6 class="card-title text-muted">Total Tags</h6>
+                <small class="text-muted">For categorization</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="display-5 text-info mb-2">
+                    {{ stats.total_searches or 0 }}
+                </div>
+                <h6 class="card-title text-muted">Searches</h6>
+                <small class="text-muted">Performed to date</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="display-5 text-warning mb-2">
+                    {{ stats.category_distribution|length or 0 }}
+                </div>
+                <h6 class="card-title text-muted">Categories</h6>
+                <small class="text-muted">Different types</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Prompts -->
+{% if stats.recent_prompts %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="mb-4">
+            <i class="bi bi-clock-history"></i>
+            Recently Added
+        </h3>
+    </div>
+</div>
+
+<div class="row">
+    {% for prompt in stats.recent_prompts %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <a href="/prompt/{{ prompt.id }}" class="text-decoration-none">
+                        {{ prompt.title }}
+                    </a>
+                </h6>
+                <p class="card-text text-muted small">
+                    Added {{ prompt.created_at.strftime('%B %d, %Y at %I:%M %p') if prompt.created_at else 'Recently' }}
+                </p>
+                <a href="/prompt/{{ prompt.id }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i> View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Popular Tags -->
+{% if stats.popular_tags %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="mb-4">
+            <i class="bi bi-tags"></i>
+            Popular Tags
+        </h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="tag-container">
+                    {% for tag in stats.popular_tags %}
+                    <span class="badge badge-primary">
+                        {{ tag.name }}
+                        <span class="badge bg-light text-dark ms-1">{{ tag.usage_count }}</span>
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Category Distribution -->
+{% if stats.category_distribution %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="mb-4">
+            <i class="bi bi-pie-chart"></i>
+            Categories
+        </h3>
+    </div>
+</div>
+
+<div class="row">
+    {% for category, count in stats.category_distribution.items() %}
+    <div class="col-md-6 col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">{{ category.title() }}</h6>
+                        <small class="text-muted">{{ count }} prompt{{ 's' if count != 1 else '' }}</small>
+                    </div>
+                    <div class="text-primary">
+                        <span class="badge bg-primary">{{ count }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Tech Stack Distribution -->
+{% if stats.tech_stack_distribution %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="mb-4">
+            <i class="bi bi-gear"></i>
+            Technology Stack
+        </h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="tag-container">
+                    {% for tech, count in stats.tech_stack_distribution.items() %}
+                    <span class="badge badge-info">
+                        {{ tech }}
+                        <span class="badge bg-light text-dark ms-1">{{ count }}</span>
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Search -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-lightning"></i>
+                    Quick Search
+                </h5>
+                <form action="/search-prompts" method="post" class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" name="query" placeholder="Search your prompts..." required>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="search_type">
+                            <option value="semantic">Semantic</option>
+                            <option value="keyword">Keyword</option>
+                            <option value="hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Management Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-tools"></i>
+                    Library Management
+                </h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary" onclick="reorganizeThreads()">
+                        <i class="bi bi-shuffle"></i> Reorganize Threads
+                    </button>
+                    <a href="/api/export" class="btn btn-outline-success" download="prompt_library_export.json">
+                        <i class="bi bi-download"></i> Export Library
+                    </a>
+                    {% if client_mode %}
+                    <button class="btn btn-outline-secondary" disabled title="Import disabled in Client Mode for security">
+                        <i class="bi bi-shield-lock"></i> Import Blocked
+                    </button>
+                    {% else %}
+                    <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#importModal">
+                        <i class="bi bi-upload"></i> Import Library
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block modals %}
+<!-- Import Modal (moved outside main container to avoid stacking issues) -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Import Prompt Library</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="importForm" action="/api/import" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="importFile" class="form-label">Select JSON file to import</label>
+                        <input type="file" class="form-control" id="importFile" name="file" accept=".json" required>
+                        <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="triggerFileSelect()">
+                            📁 Browse Files (Alternative)
+                        </button>
+                        <div class="form-text">
+                            Upload a JSON file exported from this or another prompt library. Supports Cursor chat history, GitHub Copilot exports, and standard JSON formats.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload"></i> Import
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function reorganizeThreads() {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Reorganizing...';
+    button.disabled = true;
+    
+    fetch('/api/reorganize-threads', { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+            button.innerHTML = originalText;
+            button.disabled = false;
+            
+            if (data.success) {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show mb-3';
+                alert.innerHTML = `
+                    <strong>Success!</strong> Created ${data.clustering_results.threads_created} threads from ${data.clustering_results.total_prompts} prompts.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+            } else {
+                throw new Error(data.error || 'Unknown error');
+            }
+        })
+        .catch(error => {
+            button.innerHTML = originalText;
+            button.disabled = false;
+            
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-danger alert-dismissible fade show mb-3';
+            alert.innerHTML = `
+                <strong>Error!</strong> Failed to reorganize threads: ${error.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+        });
+}
+
+// Force file input to work
+function triggerFileSelect() {
+    const fileInput = document.getElementById('importFile');
+    if (fileInput) {
+        fileInput.click();
+    }
+}
+
+// Simple import form handler
+document.addEventListener('DOMContentLoaded', function() {
+    const importForm = document.getElementById('importForm');
+    const importModalEl = document.getElementById('importModal');
+    const importModalInstance = importModalEl ? bootstrap.Modal.getOrCreateInstance(importModalEl) : null;
+
+    // Ensure any stuck backdrops are removed when the modal is hidden
+    if (importModalEl) {
+        importModalEl.addEventListener('hidden.bs.modal', function() {
+            document.body.classList.remove('modal-open');
+            document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+        });
+    }
+    if (importForm) {
+        importForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            
+            // Show loading state
+            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Importing...';
+            submitButton.disabled = true;
+            
+            fetch('/api/import', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => Promise.reject(err));
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Success
+                submitButton.innerHTML = '<i class="bi bi-check-circle me-2"></i>Success!';
+                
+                // Show success message
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show mb-3';
+                alert.innerHTML = `
+                    <strong>Import Complete!</strong> Successfully imported ${data.imported_count} out of ${data.total_prompts} prompts.
+                    ${data.errors && data.errors.length > 0 ? '<br><small>Some items had errors: ' + data.errors.slice(0, 3).join(', ') + '</small>' : ''}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+                
+                // Close modal and reload page after delay
+                setTimeout(() => {
+                    try {
+                        const modal = importModalInstance || (importModalEl ? bootstrap.Modal.getOrCreateInstance(importModalEl) : null);
+                        if (modal) {
+                            modal.hide();
+                        }
+                    } catch (_) { /* noop */ }
+                    // Fallback cleanup in case a backdrop lingers
+                    document.body.classList.remove('modal-open');
+                    document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                    window.location.reload();
+                }, 2000);
+            })
+            .catch(error => {
+                // Error
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+                
+                const errorMessage = error.detail || error.message || 'Import failed';
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-danger alert-dismissible fade show mb-3';
+                alert.innerHTML = `
+                    <strong>Import Failed!</strong> ${errorMessage}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

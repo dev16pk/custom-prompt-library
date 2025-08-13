@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6">
+            <i class="bi bi-search text-primary"></i>
+            Search Results
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="/search">Search</a></li>
+                <li class="breadcrumb-item active">Results for "{{ query }}"</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Search Summary -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">
+                            Found {{ total_results }} result{{ 's' if total_results != 1 else '' }}
+                        </h5>
+                        <p class="text-muted mb-0">
+                            Search: "<strong>{{ query }}</strong>" using {{ search_type.title() }} search
+                        </p>
+                    </div>
+                    <div>
+                        <a href="/search" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left"></i>
+                            New Search
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Suggestions -->
+{% if suggestions %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-lightbulb text-info"></i>
+                    Suggested refinements
+                </h6>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for suggestion in suggestions %}
+                    <button class="btn btn-sm btn-outline-info" onclick="refineSearch('{{ suggestion }}')">
+                        {{ suggestion }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Results -->
+{% if results %}
+<div class="row">
+    {% for result in results %}
+    <div class="col-12 mb-4">
+        <div class="card search-result">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5 class="card-title">
+                            <a href="/prompt/{{ result.id }}" class="text-decoration-none">
+                                {{ result.title }}
+                            </a>
+                        </h5>
+                        <p class="card-text text-muted">{{ result.description }}</p>
+                        
+                        <!-- Prompt Preview -->
+                        <div class="prompt-preview mb-3">
+                            <div class="bg-light p-3 rounded" style="max-height: 150px; overflow-y: auto;">
+                                <code class="text-dark">{{ result.processed_text[:300] }}{% if result.processed_text|length > 300 %}...{% endif %}</code>
+                            </div>
+                        </div>
+                        
+                        <!-- Metadata -->
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            {% if result.category %}
+                            <span class="badge bg-primary">{{ result.category }}</span>
+                            {% endif %}
+                            {% if result.intent %}
+                            <span class="badge bg-secondary">{{ result.intent }}</span>
+                            {% endif %}
+                            {% if result.tech_stack %}
+                                {% for tech in result.tech_stack[:3] %}
+                                <span class="badge bg-info">{{ tech }}</span>
+                                {% endfor %}
+                                {% if result.tech_stack|length > 3 %}
+                                <span class="badge bg-light text-dark">+{{ result.tech_stack|length - 3 }} more</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="d-flex gap-2 mt-3">
+                            <a href="/prompt/{{ result.id }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                            <button class="btn btn-outline-secondary btn-sm" 
+                                    onclick="copyToClipboard('{{ result.processed_text|replace("'", "\\'") }}', this)">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <!-- Scores and Ratings -->
+                        <div class="text-end mb-3">
+                            {% if result.similarity_score %}
+                            <div class="mb-2">
+                                <span class="similarity-score">
+                                    {{ "%.0f"|format(result.similarity_score * 100) }}% match
+                                </span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if result.effectiveness_rating %}
+                            <div class="mb-2">
+                                <small class="text-muted">Rating:</small>
+                                <div class="text-warning">
+                                    {% for i in range(1, 6) %}
+                                        {% if i <= result.effectiveness_rating %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="small text-muted">
+                                <i class="bi bi-eye"></i> Used {{ result.usage_count or 0 }} times
+                            </div>
+                        </div>
+                        
+                        <!-- Recommendation Info -->
+                        {% if result.explanation %}
+                        <div class="card bg-light">
+                            <div class="card-body p-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle"></i>
+                                    {{ result.explanation }}
+                                </small>
+                                {% if result.confidence %}
+                                <div class="mt-1">
+                                    <span class="badge 
+                                        {% if result.confidence == 'high' %}bg-success
+                                        {% elif result.confidence == 'medium' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ result.confidence }} confidence
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination would go here if needed -->
+<div class="row">
+    <div class="col-12 text-center">
+        {% if total_results > 20 %}
+        <p class="text-muted">Showing first 20 results. Refine your search for more specific results.</p>
+        {% endif %}
+        
+        <a href="/search" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i>
+            Search Again
+        </a>
+    </div>
+</div>
+
+{% else %}
+<!-- No Results -->
+<div class="row">
+    <div class="col-12">
+        <div class="text-center py-5">
+            <div class="display-1 text-muted mb-3">
+                <i class="bi bi-search"></i>
+            </div>
+            <h3 class="text-muted">No Results Found</h3>
+            <p class="text-muted">No prompts match your search criteria. Try adjusting your query or filters.</p>
+            
+            <div class="mt-4">
+                <h5>Try these suggestions:</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="suggestSearch('broader terms')">
+                            Use broader search terms
+                        </button>
+                    </li>
+                    <li class="mb-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="suggestSearch('different keywords')">
+                            Try different keywords
+                        </button>
+                    </li>
+                    <li class="mb-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="suggestSearch('semantic search')">
+                            Switch to semantic search
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="mt-4">
+                <a href="/search" class="btn btn-primary me-2">
+                    <i class="bi bi-arrow-left"></i>
+                    Try Again
+                </a>
+                <a href="/add" class="btn btn-outline-success">
+                    <i class="bi bi-plus-circle"></i>
+                    Add This Prompt
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function refineSearch(suggestion) {
+    // Create a new search with the suggestion
+    const currentUrl = new URL(window.location);
+    const searchForm = document.createElement('form');
+    searchForm.method = 'POST';
+    searchForm.action = '/search-prompts';
+    searchForm.style.display = 'none';
+    
+    const queryInput = document.createElement('input');
+    queryInput.name = 'query';
+    queryInput.value = '{{ query }} ' + suggestion;
+    
+    const searchTypeInput = document.createElement('input');
+    searchTypeInput.name = 'search_type';
+    searchTypeInput.value = '{{ search_type }}';
+    
+    searchForm.appendChild(queryInput);
+    searchForm.appendChild(searchTypeInput);
+    document.body.appendChild(searchForm);
+    searchForm.submit();
+}
+
+function suggestSearch(type) {
+    let newQuery = '{{ query }}';
+    
+    if (type === 'broader terms') {
+        // Remove specific technical terms and use more general language
+        newQuery = newQuery.replace(/\b(function|method|class|variable)\b/g, 'code');
+        newQuery = newQuery.replace(/\b\w+\(\)/g, 'function');
+    } else if (type === 'different keywords') {
+        // Suggest synonyms
+        const synonyms = {
+            'debug': 'troubleshoot fix error',
+            'create': 'build make implement',
+            'optimize': 'improve performance speed',
+            'test': 'verify validate check'
+        };
+        
+        for (const [word, replacements] of Object.entries(synonyms)) {
+            if (newQuery.toLowerCase().includes(word)) {
+                newQuery += ' ' + replacements;
+                break;
+            }
+        }
+    }
+    
+    // Create and submit form
+    const searchForm = document.createElement('form');
+    searchForm.method = 'POST';
+    searchForm.action = '/search-prompts';
+    searchForm.style.display = 'none';
+    
+    const queryInput = document.createElement('input');
+    queryInput.name = 'query';
+    queryInput.value = newQuery;
+    
+    const searchTypeInput = document.createElement('input');
+    searchTypeInput.name = 'search_type';
+    searchTypeInput.value = type === 'semantic search' ? 'semantic' : '{{ search_type }}';
+    
+    searchForm.appendChild(queryInput);
+    searchForm.appendChild(searchTypeInput);
+    document.body.appendChild(searchForm);
+    searchForm.submit();
+}
+
+// Highlight search terms in results
+document.addEventListener('DOMContentLoaded', function() {
+    const query = '{{ query }}';
+    const terms = query.toLowerCase().split(' ').filter(term => term.length > 2);
+    
+    document.querySelectorAll('.card-text, .prompt-preview code').forEach(element => {
+        let html = element.innerHTML;
+        terms.forEach(term => {
+            const regex = new RegExp(`\\b(${term})\\b`, 'gi');
+            html = html.replace(regex, '<mark>$1</mark>');
+        });
+        element.innerHTML = html;
+    });
+});
+</script>
+{% endblock %}

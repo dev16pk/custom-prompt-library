@@ -1,0 +1,14 @@
+fastapi==0.110.0
+uvicorn==0.24.0.post1
+# Use SQLAlchemy 2.x for Python 3.13 compatibility
+SQLAlchemy==2.0.43
+Jinja2==3.1.4
+aiofiles==23.2.1
+python-multipart==0.0.9
+# Let FastAPI resolve a compatible pydantic version automatically
+nltk==3.8.1
+typing-extensions==4.12.2
+# Optional (install manually if you want high-quality semantic embeddings)
+# sentence-transformers>=2.2.2
+# Optional (enhanced NLP, large install):
+# spacy==3.7.4

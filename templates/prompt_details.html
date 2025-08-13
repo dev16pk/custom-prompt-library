@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+
+{% block title %}{{ prompt.title }} - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="/search">Search</a></li>
+                <li class="breadcrumb-item active">{{ prompt.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Prompt Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1 class="display-6">{{ prompt.title }}</h1>
+                <p class="lead text-muted">{{ prompt.description }}</p>
+            </div>
+            <div class="text-end">
+                <div class="mb-2">
+                    {% if prompt.effectiveness_rating %}
+                    <div class="text-warning">
+                        {% for i in range(1, 6) %}
+                            {% if i <= prompt.effectiveness_rating %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="text-muted ms-1">({{ prompt.effectiveness_rating }}/5)</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-eye"></i> Used {{ prompt.usage_count }} times
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-calendar"></i> Created {{ prompt.created_at.strftime('%B %d, %Y') if prompt.created_at else 'Unknown' }}
+                </div>
+                {% if prompt.last_used %}
+                <div class="small text-muted">
+                    <i class="bi bi-clock"></i> Last used {{ prompt.last_used.strftime('%B %d, %Y') }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Metadata Row -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <!-- Tags and Categories -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-tags"></i>
+                    Metadata
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if prompt.tags %}
+                <div class="mb-3">
+                    <h6>Tags</h6>
+                    <div class="tag-container">
+                        {% for tag in prompt.tags %}
+                        <span class="badge bg-primary me-1 mb-1">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        {% if prompt.category %}
+                        <div class="mb-2">
+                            <strong>Category:</strong> 
+                            <span class="badge bg-secondary">{{ prompt.category }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if prompt.intent %}
+                        <div class="mb-2">
+                            <strong>Intent:</strong> 
+                            <span class="badge bg-info">{{ prompt.intent }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if prompt.difficulty_level %}
+                        <div class="mb-2">
+                            <strong>Difficulty:</strong> 
+                            <span class="badge 
+                                {% if prompt.difficulty_level == 'beginner' %}bg-success
+                                {% elif prompt.difficulty_level == 'intermediate' %}bg-warning
+                                {% else %}bg-danger{% endif %}">
+                                {{ prompt.difficulty_level.title() }}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        {% if prompt.process_flow %}
+                        <div class="mb-2">
+                            <strong>Process:</strong> 
+                            <span class="badge bg-dark">{{ prompt.process_flow }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if prompt.tech_stack %}
+                        <div class="mb-2">
+                            <strong>Tech Stack:</strong><br>
+                            {% for tech in prompt.tech_stack %}
+                            <span class="badge bg-info me-1 mb-1">{{ tech }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if prompt.keywords %}
+                <div class="mt-3">
+                    <h6>Keywords</h6>
+                    <div class="tag-container">
+                        {% for keyword in prompt.keywords[:10] %}
+                        <span class="badge bg-light text-dark me-1 mb-1">{{ keyword }}</span>
+                        {% endfor %}
+                        {% if prompt.keywords|length > 10 %}
+                        <span class="badge bg-light text-dark">+{{ prompt.keywords|length - 10 }} more</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Actions and Rating -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-tools"></i>
+                    Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if client_mode and approval_status and not approval_status.is_approved %}
+                <div class="alert alert-warning d-flex align-items-start">
+                  <i class="bi bi-exclamation-triangle me-2"></i>
+                  <div>
+                    <strong>Approval required</strong>
+                    <div class="small">This prompt is pending approval due to client-mode policies.</div>
+                  </div>
+                </div>
+                {% endif %}
+                <!-- Copy Buttons -->
+                <div class="d-grid gap-2 mb-3">
+                    <button class="btn btn-primary" onclick="copyToClipboard('{{ prompt.processed_text|replace("'", "\\'") }}', this)">
+                        <i class="bi bi-clipboard"></i> Copy Processed Text
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="copyToClipboard('{{ prompt.original_text|replace("'", "\\'") }}', this)">
+                        <i class="bi bi-clipboard-data"></i> Copy Original Text
+                    </button>
+                </div>
+                
+                <!-- Rating -->
+                <div class="mb-3">
+                    <h6>Rate this prompt:</h6>
+                    <div class="rating-stars" data-prompt-id="{{ prompt.id }}">
+                        {% for i in range(1, 6) %}
+                        <i class="bi bi-star rating-star" data-rating="{{ i }}" 
+                           style="cursor: pointer; font-size: 1.2rem; color: {% if prompt.effectiveness_rating and i <= prompt.effectiveness_rating %}#ffc107{% else %}#dee2e6{% endif %}"></i>
+                        {% endfor %}
+                    </div>
+                    <small class="text-muted">Click to rate</small>
+                </div>
+                
+                <!-- Search Similar -->
+                <div class="d-grid gap-2">
+                    <a href="/search?query={{ prompt.title|urlencode }}&search_type=semantic" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-search"></i> Find Similar
+                    </a>
+                    {% if client_mode %}
+                      <button class="btn btn-outline-success btn-sm" onclick="approvePrompt({{ prompt.id }})">
+                          <i class="bi bi-check2-square"></i> Approve Prompt
+                      </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Threads -->
+        {% if prompt.threads %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-collection"></i>
+                    Threads
+                </h6>
+            </div>
+            <div class="card-body">
+                {% for thread in prompt.threads %}
+                <div class="mb-2">
+                    <a href="/threads#thread-{{ thread.id }}" class="text-decoration-none">
+                        <strong>{{ thread.name }}</strong>
+                    </a>
+                    <div class="small text-muted">{{ thread.description }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Main Prompt Content -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-text"></i>
+                    Prompt Content
+                </h5>
+                <div>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleView()">
+                        <i class="bi bi-eye" id="toggleIcon"></i>
+                        <span id="toggleText">Show Original</span>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Processed Text (Default View) -->
+                <div id="processedView">
+                    <div class="prompt-text">{{ prompt.processed_text }}</div>
+                </div>
+                
+                <!-- Original Text (Hidden by Default) -->
+                <div id="originalView" style="display: none;">
+                    <div class="prompt-text">{{ prompt.original_text }}</div>
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            This is the original, unprocessed text as you entered it.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Similar Prompts -->
+{% if similar_prompts %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-search"></i>
+                    Similar Prompts
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for similar in similar_prompts %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">
+                                        <a href="/prompt/{{ similar.id }}" class="text-decoration-none">
+                                            {{ similar.title }}
+                                        </a>
+                                    </h6>
+                                    <span class="similarity-score">
+                                        {{ "%.0f"|format(similar.similarity_score * 100) }}%
+                                    </span>
+                                </div>
+                                <p class="card-text small text-muted">
+                                    {{ similar.title[:100] }}{% if similar.title|length > 100 %}...{% endif %}
+                                </p>
+                                <a href="/prompt/{{ similar.id }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Navigation -->
+<div class="row">
+    <div class="col-12 text-center">
+        <a href="/search" class="btn btn-primary me-2">
+            <i class="bi bi-arrow-left"></i> Back to Search
+        </a>
+        <a href="/add" class="btn btn-outline-success me-2">
+            <i class="bi bi-plus-circle"></i> Add New Prompt
+        </a>
+        <a href="/" class="btn btn-outline-secondary">
+            <i class="bi bi-house"></i> Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Rating system
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('.rating-star');
+    const promptId = document.querySelector('.rating-stars').dataset.promptId;
+    
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = parseInt(this.dataset.rating);
+            updateRating(promptId, rating);
+            
+            // Update visual state
+            stars.forEach((s, index) => {
+                if (index < rating) {
+                    s.style.color = '#ffc107';
+                    s.classList.remove('bi-star');
+                    s.classList.add('bi-star-fill');
+                } else {
+                    s.style.color = '#dee2e6';
+                    s.classList.remove('bi-star-fill');
+                    s.classList.add('bi-star');
+                }
+            });
+        });
+        
+        // Hover effect
+        star.addEventListener('mouseenter', function() {
+            const rating = parseInt(this.dataset.rating);
+            stars.forEach((s, index) => {
+                if (index < rating) {
+                    s.style.color = '#ffc107';
+                } else {
+                    s.style.color = '#dee2e6';
+                }
+            });
+        });
+    });
+    
+    // Reset hover effect when leaving the rating area
+    document.querySelector('.rating-stars').addEventListener('mouseleave', function() {
+        const currentRating = {{ prompt.effectiveness_rating or 0 }};
+        stars.forEach((s, index) => {
+            if (index < currentRating) {
+                s.style.color = '#ffc107';
+            } else {
+                s.style.color = '#dee2e6';
+            }
+        });
+    });
+});
+
+// View toggle
+function toggleView() {
+    const processedView = document.getElementById('processedView');
+    const originalView = document.getElementById('originalView');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const toggleText = document.getElementById('toggleText');
+    
+    if (originalView.style.display === 'none') {
+        processedView.style.display = 'none';
+        originalView.style.display = 'block';
+        toggleIcon.className = 'bi bi-eye-slash';
+        toggleText.textContent = 'Show Processed';
+    } else {
+        processedView.style.display = 'block';
+        originalView.style.display = 'none';
+        toggleIcon.className = 'bi bi-eye';
+        toggleText.textContent = 'Show Original';
+    }
+}
+
+// Copy with enhanced feedback
+function copyToClipboard(text, buttonElement) {
+    navigator.clipboard.writeText(text).then(function() {
+        const originalHTML = buttonElement.innerHTML;
+        buttonElement.innerHTML = '<i class="bi bi-check"></i> Copied!';
+        buttonElement.classList.add('btn-success');
+        buttonElement.classList.remove('btn-primary', 'btn-outline-secondary');
+        
+        setTimeout(() => {
+            buttonElement.innerHTML = originalHTML;
+            buttonElement.classList.remove('btn-success');
+            if (originalHTML.includes('Copy Processed')) {
+                buttonElement.classList.add('btn-primary');
+            } else {
+                buttonElement.classList.add('btn-outline-secondary');
+            }
+        }, 2000);
+        
+        // Show toast notification
+        showToast('Prompt copied to clipboard!', 'success');
+    }).catch(function(err) {
+        console.error('Could not copy text: ', err);
+        showToast('Failed to copy to clipboard', 'error');
+    });
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 3000);
+}
+
+// Highlight search terms if coming from search
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchTerms = urlParams.get('highlight');
+    
+    if (searchTerms) {
+        const terms = searchTerms.split(' ');
+        const promptText = document.querySelector('.prompt-text');
+        
+        let html = promptText.innerHTML;
+        terms.forEach(term => {
+            if (term.length > 2) {
+                const regex = new RegExp(`\\b(${term})\\b`, 'gi');
+                html = html.replace(regex, '<mark>$1</mark>');
+            }
+        });
+        promptText.innerHTML = html;
+    }
+});
+</script>
+<script>
+function approvePrompt(promptId) {
+  fetch(`/api/prompts/${promptId}/approve`, { method: 'POST', credentials: 'include' })
+    .then(r => r.json())
+    .then(data => {
+      const alert = document.createElement('div');
+      alert.className = 'alert alert-success alert-dismissible fade show';
+      alert.innerHTML = `Approved successfully <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+    })
+    .catch(() => {
+      const alert = document.createElement('div');
+      alert.className = 'alert alert-danger alert-dismissible fade show';
+      alert.innerHTML = `Approval failed <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+    });
+}
+</script>
+{% endblock %}

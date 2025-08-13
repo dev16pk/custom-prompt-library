@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Prompt Approvals - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h1 class="display-6"><i class="bi bi-check2-square"></i> Prompt Approvals</h1>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body table-responsive">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Prompt ID</th>
+              <th>Status</th>
+              <th>Approver</th>
+              <th>Approved At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ap in approvals %}
+            <tr>
+              <td><a href="/prompt/{{ ap.local_prompt_id }}">#{{ ap.local_prompt_id }}</a></td>
+              <td>
+                {% if ap.is_approved %}
+                <span class="badge bg-success">Approved</span>
+                {% else %}
+                <span class="badge bg-warning">Pending</span>
+                {% endif %}
+              </td>
+              <td>{{ ap.approver_user_id or '-' }}</td>
+              <td>{{ ap.approved_at or '-' }}</td>
+              <td>
+                {% if not ap.is_approved %}
+                <button class="btn btn-sm btn-primary" onclick="approve({{ ap.local_prompt_id }})">Approve</button>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function approve(promptId) {
+  fetch(`/api/prompts/${promptId}/approve`, { method: 'POST', credentials: 'include' })
+    .then(r => r.json())
+    .then(() => window.location.reload());
+}
+</script>
+{% endblock %}
+

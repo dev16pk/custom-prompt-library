@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Compliance Report - Custom Prompt Library{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h1 class="display-6"><i class="bi bi-shield-check"></i> Compliance Report</h1>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <h6>Client Mode Toggles</h6>
+        <div class="display-6">{{ report.client_mode_toggles }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <h6>Blocked Export Attempts</h6>
+        <div class="display-6">{{ report.blocked_exports }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <h6>Approvals</h6>
+        <div>Approved: <strong>{{ report.approvals.approved }}</strong></div>
+        <div>Pending: <strong>{{ report.approvals.pending }}</strong></div>
+        <div>Total: <strong>{{ report.approvals.total }}</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <h6>Prompts Created (30 days)</h6>
+        <div class="display-6">{{ report.prompts_created_30d }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mt-3">
+  <a class="btn btn-outline-primary" href="/admin/audit.csv">Download Audit CSV</a>
+  <a class="btn btn-primary" href="/admin/audit">View Audit Log</a>
+  <a class="btn btn-outline-secondary" href="/admin/approvals">Approvals</a>
+  <a class="btn btn-outline-secondary" href="/team-templates">Team Templates</a>
+  </div>
+{% endblock %}
+
